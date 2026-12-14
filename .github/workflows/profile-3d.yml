@@ -1,7 +1,7 @@
 name: GitHub-Profile-3D-Contrib
 
 on:
-  schedule: # 3:20 PM IST == 09:50 UTC
+  schedule: # 3:40 PM IST == 10:10 UTC
     - cron: "10 10 * * *"
   workflow_dispatch:
 
@@ -14,6 +14,12 @@ jobs:
     name: generate-github-profile-3d-contrib
     steps:
       - uses: actions/checkout@v5
+      - name: Debug language data
+        env:
+          GH_TOKEN: ${{ secrets.MY_PAT }}
+        run: |
+          gh api graphql -f query='query{viewer{login} user(login:"${{ github.repository_owner }}"){contributionsCollection{restrictedContributionsCount totalCommitContributions commitContributionsByRepository(maxRepositories:100){repository{isPrivate primaryLanguage{name}} contributions{totalCount}}}}}' \
+            --jq '"token user: \(.data.viewer.login)", (.data.user.contributionsCollection | "restricted=\(.restrictedContributionsCount) commits=\(.totalCommitContributions)", (.commitContributionsByRepository[] | "private=\(.repository.isPrivate) lang=\(.repository.primaryLanguage.name // "none") commits=\(.contributions.totalCount)"))'
       - uses: yoshi389111/github-profile-3d-contrib@latest
         env:
           GITHUB_TOKEN: ${{ secrets.MY_PAT }}
